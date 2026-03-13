@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة صندوق التوفير العائلي</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #2563eb;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-700: #374151;
+  --gray-900: #111827;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  line-height: 1.6;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.header {
+  background: linear-gradient(135deg, var(--primary), #1e40af);
+  color: white;
+  padding: 40px;
+  border-radius: 16px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.header-logo {
+  width: 140px;
+  height: 140px;
+  background: white;
+  border-radius: 20px;
+  padding: 12px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform 0.3s;
+}
+
+.header-logo:hover {
+  transform: scale(1.05);
+}
+
+.header-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.header h1 {
+  font-size: 32px;
+  margin-bottom: 12px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.header p {
+  opacity: 0.95;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    text-align: center;
+    padding: 30px 20px;
+  }
+  
+  .header-logo {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .header h1 {
+    font-size: 24px;
+  }
+  
+  .header p {
+    font-size: 16px;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--gray-200);
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gray-700);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--primary);
+  background: var(--gray-50);
+}
+
+.tab.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--gray-900);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gray-700);
+}
+
+.form-input, .form-select, .form-textarea {
+  padding: 10px 14px;
+  border: 2px solid var(--gray-200);
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: inherit;
+  transition: border 0.2s;
+}
+
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.btn-success {
+  background: var(--success);
+  color: white;
+}
+
+.btn-success:hover {
+  background: #059669;
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.btn-danger:hover {
+  background: #dc2626;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-right: 4px solid var(--primary);
+}
+
+.stat-card.success {
+  border-right-color: var(--success);
+}
+
+.stat-card.warning {
+  border-right-color: var(--warning);
+}
+
+.stat-label {
+  font-size: 13px;
+  color: var(--gray-700);
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gray-900);
+}
+
+.stat-unit {
+  font-size: 16px;
+  color: var(--gray-700);
+  margin-right: 4px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+thead {
+  background: var(--gray-100);
+}
+
+th {
+  padding: 12px;
+  text-align: right;
+  font-weight: 700;
+  color: var(--gray-900);
+  border-bottom: 2px solid var(--gray-200);
+}
+
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+tr:hover {
+  background: var(--gray-50);
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--gray-700);
+}
+
+.empty-state-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  background: var(--gray-900);
+  color: white;
+  padding: 16px 24px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.toast.success {
+  background: var(--success);
+}
+
+.toast.error {
+  background: var(--danger);
+}
+
+@media (max-width: 768px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#059669;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="leafGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#34d399;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="coinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#fcd34d;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:1" />
+          </linearGradient>
+          <filter id="shadow">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.3"/>
+          </filter>
+        </defs>
+        
+        <!-- Background Circle -->
+        <circle cx="60" cy="60" r="58" fill="url(#bgGradient)" filter="url(#shadow)"/>
+        <circle cx="60" cy="60" r="52" fill="white" opacity="0.95"/>
+        
+        <!-- Plant Pot -->
+        <path d="M 40 75 L 45 95 L 75 95 L 80 75 Z" fill="#8b5cf6" opacity="0.9"/>
+        <ellipse cx="60" cy="75" rx="21" ry="6" fill="#7c3aed"/>
+        
+        <!-- Soil -->
+        <ellipse cx="60" cy="75" rx="18" ry="4" fill="#92400e"/>
+        
+        <!-- Plant Stem -->
+        <path d="M 60 75 Q 58 60 60 45" stroke="#059669" stroke-width="3" fill="none" stroke-linecap="round"/>
+        
+        <!-- Leaves -->
+        <ellipse cx="52" cy="55" rx="10" ry="15" fill="url(#leafGradient)" transform="rotate(-30 52 55)"/>
+        <ellipse cx="68" cy="50" rx="10" ry="15" fill="url(#leafGradient)" transform="rotate(30 68 50)"/>
+        <ellipse cx="55" cy="45" rx="8" ry="12" fill="url(#leafGradient)" transform="rotate(-20 55 45)"/>
+        
+        <!-- Coins Growing from Plant -->
+        <circle cx="60" cy="38" r="10" fill="url(#coinGradient)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="60" y="42" font-family="Arial" font-size="10" font-weight="bold" fill="#92400e" text-anchor="middle">د.إ</text>
+        
+        <circle cx="50" cy="32" r="8" fill="url(#coinGradient)" opacity="0.9" stroke="#f59e0b" stroke-width="1.5"/>
+        <circle cx="70" cy="32" r="8" fill="url(#coinGradient)" opacity="0.9" stroke="#f59e0b" stroke-width="1.5"/>
+        
+        <!-- Sparkles -->
+        <circle cx="45" cy="25" r="2" fill="#fcd34d" opacity="0.8"/>
+        <circle cx="75" cy="25" r="2" fill="#fcd34d" opacity="0.8"/>
+        <circle cx="38" cy="40" r="1.5" fill="#fcd34d" opacity="0.6"/>
+        <circle cx="82" cy="38" r="1.5" fill="#fcd34d" opacity="0.6"/>
+        
+        <!-- Family Silhouette at Bottom -->
+        <g transform="translate(60, 102)">
+          <circle cx="-10" cy="0" r="3" fill="#2563eb" opacity="0.7"/>
+          <circle cx="0" cy="-2" r="3.5" fill="#2563eb" opacity="0.7"/>
+          <circle cx="10" cy="0" r="3" fill="#2563eb" opacity="0.7"/>
+        </g>
+      </svg>
+    </div>
+    <div class="header-content">
+      <h1>💰 نظام إدارة صندوق التوفير العائلي</h1>
+      <p>إدارة مساهمات وقروض أفراد العائلة بطريقة سهلة وميسرة</p>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard')">📊 لوحة التحكم</button>
+    <button class="tab" onclick="switchTab('members')">👥 الأعضاء</button>
+    <button class="tab" onclick="switchTab('contributions')">💵 المساهمات</button>
+    <button class="tab" onclick="switchTab('loans')">🤝 القروض</button>
+    <button class="tab" onclick="switchTab('reports')">📈 التقارير</button>
+  </div>
+
+  <!-- Dashboard Tab -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي رصيد الصندوق</div>
+        <div class="stat-value"><span id="total-balance">0</span> <span class="stat-unit">د.إ</span></div>
+      </div>
+      <div class="stat-card success">
+        <div class="stat-label">إجمالي المساهمات</div>
+        <div class="stat-value"><span id="total-contributions">0</span> <span class="stat-unit">د.إ</span></div>
+      </div>
+      <div class="stat-card warning">
+        <div class="stat-label">القروض المستحقة</div>
+        <div class="stat-value"><span id="total-loans">0</span> <span class="stat-unit">د.إ</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">عدد الأعضاء</div>
+        <div class="stat-value"><span id="total-members">0</span> <span class="stat-unit">عضو</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 ملخص سريع</div>
+      <div id="dashboard-summary"></div>
+    </div>
+  </div>
+
+  <!-- Members Tab -->
+  <div id="tab-members" class="tab-content">
+    <div class="card">
+      <div class="card-title">إضافة عضو جديد</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم العضو</label>
+          <input type="text" id="member-name" class="form-input" placeholder="مثال: أحمد محمد">
+        </div>
+        <div class="form-group">
+          <label>رقم الهاتف (اختياري)</label>
+          <input type="tel" id="member-phone" class="form-input" placeholder="مثال: 0501234567">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addMember()">➕ إضافة عضو</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">قائمة الأعضاء (<span id="members-count">0</span>)</div>
+      <div class="table-container">
+        <table id="members-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>الاسم</th>
+              <th>رقم الهاتف</th>
+              <th>إجمالي المساهمات</th>
+              <th>القروض المستحقة</th>
+              <th>تاريخ الانضمام</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+      <div id="members-empty" class="empty-state" style="display:none;">
+        <div class="empty-state-icon">👥</div>
+        <p>لا يوجد أعضاء بعد. ابدأ بإضافة أول عضو!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contributions Tab -->
+  <div id="tab-contributions" class="tab-content">
+    <div class="card">
+      <div class="card-title">إضافة مساهمة جديدة</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اختر العضو</label>
+          <select id="contrib-member" class="form-select">
+            <option value="">-- اختر العضو --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المبلغ (د.إ)</label>
+          <input type="number" id="contrib-amount" class="form-input" placeholder="مثال: 500" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="contrib-date" class="form-input">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>ملاحظات (اختياري)</label>
+        <textarea id="contrib-notes" class="form-textarea" placeholder="أي ملاحظات إضافية..."></textarea>
+      </div>
+      <button class="btn btn-success" onclick="addContribution()">💰 تسجيل المساهمة</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">سجل المساهمات</div>
+      <div class="table-container">
+        <table id="contributions-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>العضو</th>
+              <th>المبلغ</th>
+              <th>التاريخ</th>
+              <th>الملاحظات</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="contributions-tbody"></tbody>
+        </table>
+      </div>
+      <div id="contributions-empty" class="empty-state" style="display:none;">
+        <div class="empty-state-icon">💵</div>
+        <p>لا توجد مساهمات بعد</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loans Tab -->
+  <div id="tab-loans" class="tab-content">
+    <div class="card">
+      <div class="card-title">إضافة قرض جديد</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اختر العضو المقترض</label>
+          <select id="loan-member" class="form-select">
+            <option value="">-- اختر العضو --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>مبلغ القرض (د.إ)</label>
+          <input type="number" id="loan-amount" class="form-input" placeholder="مثال: 1000" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>تاريخ القرض</label>
+          <input type="date" id="loan-date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>تاريخ السداد المتوقع (اختياري)</label>
+          <input type="date" id="loan-due-date" class="form-input">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>ملاحظات (اختياري)</label>
+        <textarea id="loan-notes" class="form-textarea" placeholder="سبب القرض أو أي ملاحظات..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="addLoan()">🤝 تسجيل القرض</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">القروض النشطة</div>
+      <div class="table-container">
+        <table id="loans-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>العضو</th>
+              <th>مبلغ القرض</th>
+              <th>المبلغ المتبقي</th>
+              <th>تاريخ القرض</th>
+              <th>السداد المتوقع</th>
+              <th>الحالة</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="loans-tbody"></tbody>
+        </table>
+      </div>
+      <div id="loans-empty" class="empty-state" style="display:none;">
+        <div class="empty-state-icon">🤝</div>
+        <p>لا توجد قروض بعد</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports Tab -->
+  <div id="tab-reports" class="tab-content">
+    <div class="card">
+      <div class="card-title">تقرير حسب الأعضاء</div>
+      <div id="member-report"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">تقرير حسب الفترة الزمنية</div>
+      <div class="form-grid" style="margin-bottom: 20px;">
+        <div class="form-group">
+          <label>من تاريخ</label>
+          <input type="date" id="report-from" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>إلى تاريخ</label>
+          <input type="date" id="report-to" class="form-input">
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end;">
+          <button class="btn btn-primary" onclick="generatePeriodReport()">📊 إنشاء التقرير</button>
+        </div>
+      </div>
+      <div id="period-report"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast"></div>
+
+<script>
+// Data Storage
+let data = {
+  members: [],
+  contributions: [],
+  loans: []
+};
+
+// Load data from localStorage on start
+function loadData() {
+  const saved = localStorage.getItem('familyFundData');
+  if (saved) {
+    data = JSON.parse(saved);
+  }
+  updateAll();
+}
+
+// Save data to localStorage
+function saveData() {
+  localStorage.setItem('familyFundData', JSON.stringify(data));
+}
+
+// Tab Switching
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById('tab-' + tabName).classList.add('active');
+  
+  if (tabName === 'reports') {
+    generateMemberReport();
+  }
+}
+
+// Add Member
+function addMember() {
+  const name = document.getElementById('member-name').value.trim();
+  const phone = document.getElementById('member-phone').value.trim();
+  
+  if (!name) {
+    showToast('الرجاء إدخال اسم العضو', 'error');
+    return;
+  }
+  
+  const member = {
+    id: Date.now(),
+    name: name,
+    phone: phone,
+    joinDate: new Date().toISOString().split('T')[0]
+  };
+  
+  data.members.push(member);
+  saveData();
+  updateAll();
+  
+  document.getElementById('member-name').value = '';
+  document.getElementById('member-phone').value = '';
+  
+  showToast('تم إضافة العضو بنجاح ✓', 'success');
+}
+
+// Delete Member
+function deleteMember(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا العضو؟')) return;
+  
+  data.members = data.members.filter(m => m.id !== id);
+  data.contributions = data.contributions.filter(c => c.memberId !== id);
+  data.loans = data.loans.filter(l => l.memberId !== id);
+  
+  saveData();
+  updateAll();
+  showToast('تم حذف العضو', 'success');
+}
+
+// Add Contribution
+function addContribution() {
+  const memberId = parseInt(document.getElementById('contrib-member').value);
+  const amount = parseFloat(document.getElementById('contrib-amount').value);
+  const date = document.getElementById('contrib-date').value;
+  const notes = document.getElementById('contrib-notes').value.trim();
+  
+  if (!memberId || !amount || !date) {
+    showToast('الرجاء ملء جميع الحقول المطلوبة', 'error');
+    return;
+  }
+  
+  const contribution = {
+    id: Date.now(),
+    memberId: memberId,
+    amount: amount,
+    date: date,
+    notes: notes
+  };
+  
+  data.contributions.push(contribution);
+  saveData();
+  updateAll();
+  
+  document.getElementById('contrib-member').value = '';
+  document.getElementById('contrib-amount').value = '';
+  document.getElementById('contrib-date').value = '';
+  document.getElementById('contrib-notes').value = '';
+  
+  showToast('تم تسجيل المساهمة بنجاح ✓', 'success');
+}
+
+// Delete Contribution
+function deleteContribution(id) {
+  if (!confirm('هل أنت متأكد من حذف هذه المساهمة؟')) return;
+  
+  data.contributions = data.contributions.filter(c => c.id !== id);
+  saveData();
+  updateAll();
+  showToast('تم حذف المساهمة', 'success');
+}
+
+// Edit Contribution (with password)
+function editContribution(id) {
+  const password = prompt('أدخل كلمة المرور لتعديل المساهمة:');
+  if (password !== '123') {
+    showToast('كلمة المرور غير صحيحة', 'error');
+    return;
+  }
+  
+  const contribution = data.contributions.find(c => c.id === id);
+  if (!contribution) return;
+  
+  const member = data.members.find(m => m.id === contribution.memberId);
+  
+  // Show edit form in a custom dialog
+  const newAmount = prompt(`تعديل المساهمة لـ ${member ? member.name : 'غير معروف'}\n\nالمبلغ الحالي: ${contribution.amount} د.إ\nأدخل المبلغ الجديد:`);
+  
+  if (newAmount === null) return; // Cancelled
+  
+  const amount = parseFloat(newAmount);
+  if (isNaN(amount) || amount <= 0) {
+    showToast('الرجاء إدخال مبلغ صحيح', 'error');
+    return;
+  }
+  
+  contribution.amount = amount;
+  saveData();
+  updateAll();
+  showToast('تم تعديل المساهمة بنجاح ✓', 'success');
+}
+
+// Add Loan
+function addLoan() {
+  const memberId = parseInt(document.getElementById('loan-member').value);
+  const amount = parseFloat(document.getElementById('loan-amount').value);
+  const date = document.getElementById('loan-date').value;
+  const dueDate = document.getElementById('loan-due-date').value;
+  const notes = document.getElementById('loan-notes').value.trim();
+  
+  if (!memberId || !amount || !date) {
+    showToast('الرجاء ملء جميع الحقول المطلوبة', 'error');
+    return;
+  }
+  
+  const loan = {
+    id: Date.now(),
+    memberId: memberId,
+    amount: amount,
+    remaining: amount,
+    date: date,
+    dueDate: dueDate,
+    notes: notes,
+    status: 'active',
+    payments: []
+  };
+  
+  data.loans.push(loan);
+  saveData();
+  updateAll();
+  
+  document.getElementById('loan-member').value = '';
+  document.getElementById('loan-amount').value = '';
+  document.getElementById('loan-date').value = '';
+  document.getElementById('loan-due-date').value = '';
+  document.getElementById('loan-notes').value = '';
+  
+  showToast('تم تسجيل القرض بنجاح ✓', 'success');
+}
+
+// Pay Loan (Partial Payment)
+function payLoan(loanId) {
+  const loan = data.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  
+  const member = data.members.find(m => m.id === loan.memberId);
+  
+  const message = `سداد قرض ${member ? member.name : 'غير معروف'}\n\n` +
+                  `مبلغ القرض الأصلي: ${loan.amount.toFixed(2)} د.إ\n` +
+                  `المبلغ المتبقي: ${loan.remaining.toFixed(2)} د.إ\n` +
+                  `المبلغ المسدد: ${(loan.amount - loan.remaining).toFixed(2)} د.إ\n\n` +
+                  `أدخل مبلغ السداد (د.إ):\n` +
+                  `(يمكنك سداد جزئي أو كامل)`;
+  
+  const amount = parseFloat(prompt(message));
+  
+  if (!amount || amount <= 0) {
+    showToast('الرجاء إدخال مبلغ صحيح', 'error');
+    return;
+  }
+  
+  if (amount > loan.remaining) {
+    showToast('المبلغ أكبر من المتبقي (' + loan.remaining.toFixed(2) + ' د.إ)', 'error');
+    return;
+  }
+  
+  loan.remaining -= amount;
+  loan.payments.push({
+    amount: amount,
+    date: new Date().toISOString().split('T')[0]
+  });
+  
+  if (loan.remaining <= 0.01) { // Allow small rounding errors
+    loan.remaining = 0;
+    loan.status = 'paid';
+    showToast('تم سداد القرض بالكامل ✓', 'success');
+  } else {
+    showToast(`تم تسجيل دفعة ${amount.toFixed(2)} د.إ - المتبقي: ${loan.remaining.toFixed(2)} د.إ`, 'success');
+  }
+  
+  saveData();
+  updateAll();
+}
+
+// Delete Loan
+function deleteLoan(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا القرض؟')) return;
+  
+  data.loans = data.loans.filter(l => l.id !== id);
+  saveData();
+  updateAll();
+  showToast('تم حذف القرض', 'success');
+}
+
+// Update All Views
+function updateAll() {
+  updateStats();
+  updateMembersTable();
+  updateContributionsTable();
+  updateLoansTable();
+  updateMemberSelects();
+  updateDashboard();
+}
+
+// Update Statistics
+function updateStats() {
+  const totalContributions = data.contributions.reduce((sum, c) => sum + c.amount, 0);
+  const totalLoansOut = data.loans.reduce((sum, l) => sum + l.remaining, 0);
+  const totalBalance = totalContributions - totalLoansOut;
+  
+  document.getElementById('total-balance').textContent = totalBalance.toFixed(2);
+  document.getElementById('total-contributions').textContent = totalContributions.toFixed(2);
+  document.getElementById('total-loans').textContent = totalLoansOut.toFixed(2);
+  document.getElementById('total-members').textContent = data.members.length;
+}
+
+// Update Members Table
+function updateMembersTable() {
+  const tbody = document.getElementById('members-tbody');
+  const empty = document.getElementById('members-empty');
+  const count = document.getElementById('members-count');
+  
+  count.textContent = data.members.length;
+  
+  if (data.members.length === 0) {
+    document.getElementById('members-table').style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  document.getElementById('members-table').style.display = 'table';
+  empty.style.display = 'none';
+  
+  tbody.innerHTML = data.members.map((m, idx) => {
+    const contributions = data.contributions
+      .filter(c => c.memberId === m.id)
+      .reduce((sum, c) => sum + c.amount, 0);
+    
+    const loans = data.loans
+      .filter(l => l.memberId === m.id && l.status === 'active')
+      .reduce((sum, l) => sum + l.remaining, 0);
+    
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.phone || '-'}</td>
+        <td>${contributions.toFixed(2)} د.إ</td>
+        <td>${loans > 0 ? loans.toFixed(2) + ' د.إ' : '-'}</td>
+        <td>${m.joinDate}</td>
+        <td><button class="btn btn-danger" onclick="deleteMember(${m.id})">حذف</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Update Contributions Table
+function updateContributionsTable() {
+  const tbody = document.getElementById('contributions-tbody');
+  const empty = document.getElementById('contributions-empty');
+  
+  if (data.contributions.length === 0) {
+    document.getElementById('contributions-table').style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  document.getElementById('contributions-table').style.display = 'table';
+  empty.style.display = 'none';
+  
+  tbody.innerHTML = data.contributions.map((c, idx) => {
+    const member = data.members.find(m => m.id === c.memberId);
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${member ? member.name : 'غير معروف'}</td>
+        <td><strong>${c.amount.toFixed(2)} د.إ</strong></td>
+        <td>${c.date}</td>
+        <td>${c.notes || '-'}</td>
+        <td>
+          <button class="btn btn-primary" style="padding:8px 16px;font-size:13px;margin-left:4px;" onclick="editContribution(${c.id})">✏️ تعديل</button>
+          <button class="btn btn-danger" onclick="deleteContribution(${c.id})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Update Loans Table
+function updateLoansTable() {
+  const tbody = document.getElementById('loans-tbody');
+  const empty = document.getElementById('loans-empty');
+  
+  const activeLoans = data.loans.filter(l => l.status === 'active');
+  
+  if (activeLoans.length === 0) {
+    document.getElementById('loans-table').style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  document.getElementById('loans-table').style.display = 'table';
+  empty.style.display = 'none';
+  
+  tbody.innerHTML = activeLoans.map((l, idx) => {
+    const member = data.members.find(m => m.id === l.memberId);
+    const statusBadge = l.remaining > 0 ? 
+      '<span class="badge badge-warning">نشط</span>' : 
+      '<span class="badge badge-success">مسدد</span>';
+    
+    const paidAmount = l.amount - l.remaining;
+    const progress = ((paidAmount / l.amount) * 100).toFixed(0);
+    
+    return `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${member ? member.name : 'غير معروف'}</td>
+        <td><strong>${l.amount.toFixed(2)} د.إ</strong></td>
+        <td>
+          <strong>${l.remaining.toFixed(2)} د.إ</strong>
+          ${l.payments.length > 0 ? `<br><small style="color:var(--success);">مسدد: ${paidAmount.toFixed(2)} د.إ (${progress}%)</small>` : ''}
+        </td>
+        <td>${l.date}</td>
+        <td>${l.dueDate || '-'}</td>
+        <td>${statusBadge}</td>
+        <td>
+          ${l.remaining > 0 ? `<button class="btn btn-success" style="padding:8px 16px;font-size:13px;margin-bottom:4px;" onclick="payLoan(${l.id})">💰 سداد</button><br>` : ''}
+          ${l.payments.length > 0 ? `<button class="btn btn-primary" style="padding:6px 12px;font-size:12px;margin-bottom:4px;" onclick="viewPayments(${l.id})">📋 الدفعات</button><br>` : ''}
+          <button class="btn btn-danger" onclick="deleteLoan(${l.id})">حذف</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// View Loan Payments
+function viewPayments(loanId) {
+  const loan = data.loans.find(l => l.id === loanId);
+  if (!loan || !loan.payments.length) return;
+  
+  const member = data.members.find(m => m.id === loan.memberId);
+  
+  let message = `تفاصيل الدفعات - ${member ? member.name : 'غير معروف'}\n\n`;
+  message += `مبلغ القرض: ${loan.amount.toFixed(2)} د.إ\n`;
+  message += `المتبقي: ${loan.remaining.toFixed(2)} د.إ\n\n`;
+  message += `الدفعات (${loan.payments.length}):\n`;
+  message += '─────────────────\n';
+  
+  loan.payments.forEach((p, idx) => {
+    message += `${idx + 1}. ${p.date} - ${p.amount.toFixed(2)} د.إ\n`;
+  });
+  
+  const totalPaid = loan.payments.reduce((sum, p) => sum + p.amount, 0);
+  message += '─────────────────\n';
+  message += `الإجمالي المسدد: ${totalPaid.toFixed(2)} د.إ`;
+  
+  alert(message);
+}
+
+// Update Member Selects
+function updateMemberSelects() {
+  const contribSelect = document.getElementById('contrib-member');
+  const loanSelect = document.getElementById('loan-member');
+  
+  const options = data.members.map(m => 
+    `<option value="${m.id}">${m.name}</option>`
+  ).join('');
+  
+  contribSelect.innerHTML = '<option value="">-- اختر العضو --</option>' + options;
+  loanSelect.innerHTML = '<option value="">-- اختر العضو --</option>' + options;
+}
+
+// Update Dashboard
+function updateDashboard() {
+  const summary = document.getElementById('dashboard-summary');
+  
+  if (data.members.length === 0) {
+    summary.innerHTML = '<p style="color:var(--gray-700);">ابدأ بإضافة أعضاء للصندوق</p>';
+    return;
+  }
+  
+  let html = '<div class="table-container"><table><thead><tr><th>العضو</th><th>المساهمات</th><th>القروض</th><th>الصافي</th></tr></thead><tbody>';
+  
+  data.members.forEach(m => {
+    const contrib = data.contributions
+      .filter(c => c.memberId === m.id)
+      .reduce((sum, c) => sum + c.amount, 0);
+    
+    const loans = data.loans
+      .filter(l => l.memberId === m.id)
+      .reduce((sum, l) => sum + l.remaining, 0);
+    
+    const net = contrib - loans;
+    
+    html += `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${contrib.toFixed(2)} د.إ</td>
+        <td>${loans.toFixed(2)} د.إ</td>
+        <td><strong>${net.toFixed(2)} د.إ</strong></td>
+      </tr>
+    `;
+  });
+  
+  html += '</tbody></table></div>';
+  summary.innerHTML = html;
+}
+
+// Generate Member Report
+function generateMemberReport() {
+  const report = document.getElementById('member-report');
+  
+  if (data.members.length === 0) {
+    report.innerHTML = '<p style="color:var(--gray-700);">لا توجد بيانات لإنشاء التقرير</p>';
+    return;
+  }
+  
+  let html = '<div class="table-container"><table><thead><tr><th>العضو</th><th>إجمالي المساهمات</th><th>عدد المساهمات</th><th>إجمالي القروض</th><th>عدد القروض</th><th>الصافي</th></tr></thead><tbody>';
+  
+  data.members.forEach(m => {
+    const contribs = data.contributions.filter(c => c.memberId === m.id);
+    const memberLoans = data.loans.filter(l => l.memberId === m.id);
+    
+    const totalContrib = contribs.reduce((sum, c) => sum + c.amount, 0);
+    const totalLoans = memberLoans.reduce((sum, l) => sum + l.amount, 0);
+    const net = totalContrib - totalLoans;
+    
+    html += `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${totalContrib.toFixed(2)} د.إ</td>
+        <td>${contribs.length}</td>
+        <td>${totalLoans.toFixed(2)} د.إ</td>
+        <td>${memberLoans.length}</td>
+        <td><strong>${net.toFixed(2)} د.إ</strong></td>
+      </tr>
+    `;
+  });
+  
+  html += '</tbody></table></div>';
+  report.innerHTML = html;
+}
+
+// Generate Period Report
+function generatePeriodReport() {
+  const from = document.getElementById('report-from').value;
+  const to = document.getElementById('report-to').value;
+  const reportDiv = document.getElementById('period-report');
+  
+  if (!from || !to) {
+    showToast('الرجاء تحديد الفترة الزمنية', 'error');
+    return;
+  }
+  
+  const contribs = data.contributions.filter(c => c.date >= from && c.date <= to);
+  const loans = data.loans.filter(l => l.date >= from && l.date <= to);
+  
+  const totalContrib = contribs.reduce((sum, c) => sum + c.amount, 0);
+  const totalLoans = loans.reduce((sum, l) => sum + l.amount, 0);
+  
+  let html = `
+    <div style="background:var(--gray-100);padding:20px;border-radius:8px;margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;">الفترة: ${from} إلى ${to}</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+        <div><strong>إجمالي المساهمات:</strong> ${totalContrib.toFixed(2)} د.إ</div>
+        <div><strong>عدد المساهمات:</strong> ${contribs.length}</div>
+        <div><strong>إجمالي القروض:</strong> ${totalLoans.toFixed(2)} د.إ</div>
+        <div><strong>عدد القروض:</strong> ${loans.length}</div>
+      </div>
+    </div>
+  `;
+  
+  if (contribs.length > 0) {
+    html += '<h4>المساهمات خلال الفترة:</h4><div class="table-container"><table><thead><tr><th>التاريخ</th><th>العضو</th><th>المبلغ</th></tr></thead><tbody>';
+    contribs.forEach(c => {
+      const member = data.members.find(m => m.id === c.memberId);
+      html += `<tr><td>${c.date}</td><td>${member ? member.name : '-'}</td><td>${c.amount.toFixed(2)} د.إ</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+  
+  if (loans.length > 0) {
+    html += '<h4 style="margin-top:24px;">القروض خلال الفترة:</h4><div class="table-container"><table><thead><tr><th>التاريخ</th><th>العضو</th><th>المبلغ</th></tr></thead><tbody>';
+    loans.forEach(l => {
+      const member = data.members.find(m => m.id === l.memberId);
+      html += `<tr><td>${l.date}</td><td>${member ? member.name : '-'}</td><td>${l.amount.toFixed(2)} د.إ</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+  
+  reportDiv.innerHTML = html;
+}
+
+// Show Toast
+function showToast(message, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = 'toast show ' + type;
+  
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 3000);
+}
+
+// Set today's date as default
+document.getElementById('contrib-date').valueAsDate = new Date();
+document.getElementById('loan-date').valueAsDate = new Date();
+
+// Initialize
+loadData();
+</script>
+
+</body>
+</html>
